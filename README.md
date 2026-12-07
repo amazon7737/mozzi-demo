@@ -10,7 +10,7 @@ npm run build    # dist/ 에 정적 파일
 
 Vercel에서는 Framework Preset을 Vite로 두면 별도 설정 없이 배포돼요.
 
-- 마지막 단계의 설치 폴더는 `VITE_DOWNLOAD_URL`로 연결돼요. 없으면 GitHub 최신 릴리스 페이지로 가요.
+- 마지막 단계의 설치 폴더를 더블클릭하면 team-poem/aphendo 최신 릴리스의 `-setup.exe`를 바로 내려받아요. `VITE_DOWNLOAD_URL`을 주면 그 주소를 써요.
 - 단계 내용은 `src/steps.js` 한 곳에 있어요.
 - 앱 화면은 `public/app/`, 쏘피 창은 `public/sophie.html`, 메일과 공문은 `public/docs/`에 있어요. 메일과 공문은 가짜 문서예요.
 - ← → 키로 단계를 넘길 수 있어요.

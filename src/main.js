@@ -6,7 +6,20 @@ import { SEARCH, CHEVRON, BATTERY, XMARK, ROTATE, HOUSE } from "./w11-svg.js";
 import { STEPS, SOPHIE_QUESTION, SOPHIE_REPLY } from "./steps.js";
 
 const W = 1920, H = 1080;
-const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL || "https://github.com/team-poem/aphendo/releases/latest";
+const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL;
+const RELEASE_API = "https://api.github.com/repos/team-poem/aphendo/releases/latest";
+const FALLBACK_EXE = "https://github.com/team-poem/aphendo/releases/download/v0.2.33/Aphendo_0.2.33_x64-setup.exe";
+
+async function installerUrl() {
+  if (DOWNLOAD_URL) return DOWNLOAD_URL;
+  try {
+    const res = await fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" } });
+    const exe = res.ok && (await res.json()).assets.find((a) => a.name.endsWith("-setup.exe"));
+    return exe ? exe.browser_download_url : FALLBACK_EXE;
+  } catch {
+    return FALLBACK_EXE;
+  }
+}
 const APP_SCREENS = ["e0", "e1-detail", "e1", "e2-detail", "e2-list", "e2-day", "e2-week"];
 const DESKTOP = [
   ["bin", "Recycle Bin", "img/icon/bin0.png"],
@@ -213,7 +226,7 @@ const bind = {
     const [hx, hy] = toStage(r.left, r.top);
     hint.style.left = `${hx + 62}px`;
     hint.style.top = `${hy + 22}px`;
-    const open = () => (id === "folder" ? window.open(DOWNLOAD_URL, "_blank", "noopener") : go(current + 1));
+    const open = async () => (id === "folder" ? (location.href = await installerUrl()) : go(current + 1));
     const tap = (e) => { if (e.pointerType === "touch") open(); };
     btn.addEventListener("dblclick", open);
     btn.addEventListener("click", tap);
