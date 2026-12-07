@@ -1,0 +1,393 @@
+import "./win11.css";
+import "./style.css";
+import pets from "./pets.json";
+import { CURSOR } from "./icons.js";
+import { SEARCH, CHEVRON, BATTERY, XMARK, ROTATE, HOUSE } from "./w11-svg.js";
+import { STEPS, SOPHIE_QUESTION, SOPHIE_REPLY } from "./steps.js";
+
+const W = 1920, H = 1080;
+const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL || "https://github.com/team-poem/aphendo/releases/latest";
+const APP_SCREENS = ["e0", "e1-detail", "e1", "e2-detail", "e2-list", "e2-day", "e2-week"];
+const DESKTOP = [
+  ["bin", "Recycle Bin", "img/icon/bin0.png"],
+  ["explorer", "File Explorer", "img/icon/explorer.png"],
+  ["store", "Store", "img/icon/store.png"],
+  ["browser", "Browser", "img/icon/edge.png"],
+  ["aphendo", "Aphendo", "aphendo.svg"],
+  ["folder", "Aphendo 설치", "img/icon/explorer.png"],
+];
+const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "aphendo.svg"]];
+const img = (src, w) => `<img width="${w}" src="/${src}" alt="">`;
+
+document.body.dataset.theme = "dark";
+const stage = document.getElementById("stage");
+stage.innerHTML = `
+<div class="background" style="background-image:url(/img/wallpaper/img0.jpg)"></div>
+<div class="desktop"><div class="desktopCont">${DESKTOP.map(([id, label, src]) => `<div class="dskApp" tabindex="0" data-icon="${id}"><div class="uicon dskIcon" data-pr="true">${img(src, 36)}${id === "folder" ? `<img class="badge" src="/aphendo.svg" alt="">` : ""}</div><div class="appName">${label}</div></div>`).join("")}</div></div>
+<section class="win browser edgeBrowser floatTab dpShad" data-size="full" data-win="browser">
+  <div class="toolbar" data-float="true" data-noinvert="false">
+    <div class="topInfo flex flex-grow items-center" data-float="true"><div class="uicon">${img("img/icon/edge.png", 14)}</div><div class="appFullName text-xss">Browser</div></div>
+    <div class="actbtns flex items-center"><div class="uicon">${img("img/icon/ui/minimize.png", 12)}</div><div class="snapbox h-full"><div class="uicon">${img("img/icon/ui/maximize.png", 12)}</div></div><div class="uicon closeBtn">${img("img/icon/ui/close.png", 14)}</div></div>
+  </div>
+  <div class="windowScreen flex flex-col">
+    <div class="overTool flex"><div class="uicon"><img width="14" src="/img/icon/edge.png" alt="" style="margin:0 6px"></div><div class="btab"><div>메일 · 커피혁신지원사업 회의자료</div><div class="uicon">${XMARK}</div></div><div class="btab"><div>블렌딩교과목 개설 신청 안내</div><div class="uicon">${XMARK}</div></div></div>
+    <div class="restWindow flex-grow flex flex-col">
+      <div class="addressBar w-full h-10 flex items-center">
+        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/left.png" alt="" style="margin:0 8px"></div>
+        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/right.png" alt="" style="margin:0 8px"></div>
+        <div class="uicon fa14">${ROTATE}</div><div class="uicon fa18">${HOUSE}</div>
+        <div class="addCont relative flex items-center"><input class="w-full h-6 px-4" type="text" readonly value="https://mail.mixcoffee.ac.kr/mail/view  |  https://gw.mixcoffee.ac.kr/approval/doc/00248"><div class="uicon z-1"><img width="14" src="/img/icon/ui/google.png" alt="" style="margin:0 10px"></div></div>
+      </div>
+      <div class="w-full bookbar py-2"><div class="flex"><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/mail.png", 16)}</div><div class="text-xs">믹스커피 메일</div></div><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/link.png", 16)}</div><div class="text-xs">믹스커피 그룹웨어</div></div></div></div>
+      <div class="panes">
+        <div class="pane mail"><iframe data-doc="mail" src="/docs/mail.html" width="1458" height="904" tabindex="-1" title="메일"></iframe></div>
+        <div class="pane notice"><iframe data-doc="notice" src="/docs/notice.html" width="672" height="912" tabindex="-1" title="공문"></iframe></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="win app" data-win="app">${APP_SCREENS.map((n) => `<iframe data-screen="${n}" src="/app/${n}.html" width="616" height="1032" title="Aphendo"></iframe>`).join("")}</section>
+<section class="win sophie" data-win="sophie"><iframe src="/sophie.html" width="420" height="640" title="쏘피"></iframe></section>
+<div class="pets">${["eaty", "norty", "weaty", "sophie"].map((c) => `<div>${pets[c]}</div>`).join("")}</div>
+<div class="bubble"></div>
+<div class="marks"></div>
+<div class="spot"></div>
+<div class="hint">${CURSOR}<div class="tip">더블클릭</div></div>
+<div class="taskbar"><div class="taskcont">
+  <div class="tasksCont" data-side="center"><div class="tsbar">
+    <div class="uicon tsIcon widget">${img("img/icon/widget.png", 24)}</div>
+    <div class="uicon tsIcon">${img("img/icon/home.png", 24)}</div>
+    <div class="uicon tsIcon searchIcon">${SEARCH}</div>
+    ${TASKBAR.map(([id, src]) => `<div class="uicon tsIcon" data-task="${id}" data-open="false" data-active="false">${img(src, 24)}</div>`).join("")}
+  </div></div>
+  <div class="taskright">
+    <div class="px-2 hvlight flex"><div class="uicon">${CHEVRON}</div></div>
+    <div class="my-1 px-1 hvlight flex rounded"><div class="uicon taskIcon">${img("img/icon/ui/wifi.png", 16)}</div><div class="uicon taskIcon">${img("img/icon/ui/audio3.png", 16)}</div><div class="uicon taskIcon">${BATTERY}</div></div>
+    <div class="taskDate m-1 rounded hvlight"><div>9:12 AM</div><div>12/7/26</div></div>
+    <div class="uicon graybd my-4"></div>
+  </div>
+</div></div>
+<div class="capture"></div>
+<aside class="note"></aside>`;
+
+const $ = (s) => stage.querySelector(s);
+const wins = { browser: $('[data-win="browser"]'), app: $('[data-win="app"]'), sophie: $('[data-win="sophie"]') };
+const loaded = new Map();
+const watchLoad = (frame) => { loaded.set(frame, new Promise((r) => frame.addEventListener("load", () => r(frame.contentDocument), { once: true }))); };
+stage.querySelectorAll("iframe").forEach((f) => {
+  watchLoad(f);
+  f.addEventListener("load", () => {
+    const doc = f.contentDocument;
+    doc.addEventListener("click", (e) => e.target.closest("a,button,label,input[type=checkbox]") && e.preventDefault(), true);
+    doc.addEventListener("submit", (e) => e.preventDefault(), true);
+  });
+});
+const appFrame = (n) => wins.app.querySelector(`[data-screen="${n}"]`);
+const sophieFrame = wins.sophie.querySelector("iframe");
+
+let scale = 1;
+function fit() {
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${(innerHeight - H * scale) / 2}px) scale(${scale})`;
+}
+addEventListener("resize", fit);
+fit();
+
+const toStage = (clientX, clientY) => {
+  const r = stage.getBoundingClientRect();
+  return [(clientX - r.left) / scale, (clientY - r.top) / scale];
+};
+function rectIn(frame, el) {
+  const f = frame.getBoundingClientRect(), s = stage.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const k = f.width / frame.offsetWidth;
+  return [(f.left - s.left + e.left * k) / scale, (f.top - s.top + e.top * k) / scale, (e.width * k) / scale, (e.height * k) / scale];
+}
+async function boxIn(doc, from, to) {
+  const frame = stage.querySelector(`[data-doc="${doc}"]`);
+  const d = await loaded.get(frame);
+  const [ax, ay, aw] = rectIn(frame, d.querySelector(from));
+  const [bx, by, bw, bh] = rectIn(frame, d.querySelector(to));
+  const pane = frame.parentElement.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  const left = Math.max(Math.min(ax, bx), (pane.left - s.left) / scale + 8), right = Math.min(Math.max(ax + aw, bx + bw), (pane.right - s.left) / scale - 8);
+  return [Math.round(left), Math.round(ay - 6), Math.round(right - left), Math.round(by + bh - ay + 12)];
+}
+const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+const buttonByText = (doc, text) => [...doc.querySelectorAll("button")].find((b) => b.textContent.trim() === text && b.getBoundingClientRect().width > 0);
+
+let current = -1;
+let cleanup = () => {};
+let shown = { browser: false, app: false, sophie: false };
+
+function setWindow(name, on) {
+  const el = wins[name];
+  if (on && !shown[name]) { el.hidden = false; el.classList.remove("closing"); el.classList.add("opening"); }
+  if (!on && shown[name]) { el.classList.remove("opening"); el.classList.add("closing"); setTimeout(() => { if (!shown[name]) el.hidden = true; }, 260); }
+  if (!on && !shown[name]) el.hidden = true;
+  shown[name] = on;
+}
+
+function renderNote(i) {
+  const s = STEPS[i];
+  $(".note").innerHTML = `
+    <span class="step">시연 ${i + 1} / ${STEPS.length}</span>
+    <h2>${s.title}</h2>
+    ${s.items.length ? `<ul>${s.items.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
+    ${s.say ? `<div class="say">🗣 ${s.say}</div>` : ""}
+    <div class="ctl">
+      <button type="button" data-go="prev" ${i === 0 ? "disabled" : ""}>◀ 이전</button>
+      <button type="button" data-go="first">처음부터</button>
+      <button type="button" data-go="next" ${i === STEPS.length - 1 ? "disabled" : ""}>다음 ▶</button>
+    </div>`;
+  $(".note").classList.toggle("bottom", s.noteAt === "bottom");
+  $(".note").classList.remove("enter");
+  void $(".note").offsetWidth;
+  $(".note").classList.add("enter");
+}
+
+async function go(i) {
+  if (i < 0 || i >= STEPS.length) return;
+  cleanup();
+  cleanup = () => {};
+  const from = current;
+  current = i;
+  const { scene, target } = STEPS[i];
+
+  setWindow("app", !!scene.app);
+  setWindow("browser", !!scene.browser);
+  setWindow("sophie", !!scene.sophie);
+  APP_SCREENS.forEach((n) => { appFrame(n).hidden = n !== scene.app; });
+  $('[data-task="app"]').dataset.active = !!scene.app;
+  $('[data-task="app"]').dataset.open = !!scene.app;
+  $('[data-task="browser"]').dataset.open = !!scene.browser;
+  $('[data-icon="folder"]').hidden = !scene.folder;
+  $(".pets").classList.toggle("show", !!scene.pets);
+  const bubble = $(".bubble");
+  bubble.textContent = scene.bubble || "";
+  bubble.classList.toggle("show", !!scene.bubble);
+  $(".marks").innerHTML = "";
+  $(".spot").hidden = true;
+  $(".hint").hidden = true;
+  $(".capture").hidden = true;
+  stage.querySelectorAll(".dskIcon").forEach((s) => s.classList.remove("glow"));
+  renderNote(i);
+
+  if (scene.sophie === "ask") await resetSophie();
+  if (scene.sophie === "reply" && from !== 11) { await resetSophie(); answer(SOPHIE_QUESTION, true); }
+  if (scene.marks) markTexts(scene.marks);
+  bind[target.kind](target);
+}
+
+async function markTexts(texts) {
+  const frame = appFrame(STEPS[current].scene.app);
+  const doc = await loaded.get(frame);
+  for (const t of texts) {
+    const el = [...doc.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === t && e.getBoundingClientRect().x > 250);
+    const row = el?.closest("li,button,[role=button]") || el?.parentElement?.parentElement;
+    if (!row) continue;
+    const m = document.createElement("div");
+    m.className = "mark";
+    place(m, rectIn(frame, row));
+    $(".marks").append(m);
+  }
+}
+
+function spotOn(frame, el, onHit) {
+  const spot = $(".spot");
+  const follow = () => place(spot, rectIn(frame, el));
+  follow();
+  spot.hidden = false;
+  const hit = (e) => { e.preventDefault(); e.stopPropagation(); onHit(); };
+  el.addEventListener("click", hit);
+  const timer = setInterval(follow, 300);
+  return () => { el.removeEventListener("click", hit); clearInterval(timer); };
+}
+
+const bind = {
+  icon({ id }) {
+    const btn = $(`[data-icon="${id}"]`);
+    const span = btn.querySelector(".dskIcon");
+    span.classList.add("glow");
+    const hint = $(".hint");
+    hint.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const [hx, hy] = toStage(r.left, r.top);
+    hint.style.left = `${hx + 62}px`;
+    hint.style.top = `${hy + 22}px`;
+    const open = () => (id === "folder" ? window.open(DOWNLOAD_URL, "_blank", "noopener") : go(current + 1));
+    const tap = (e) => { if (e.pointerType === "touch") open(); };
+    btn.addEventListener("dblclick", open);
+    btn.addEventListener("click", tap);
+    cleanup = () => { btn.removeEventListener("dblclick", open); btn.removeEventListener("click", tap); };
+  },
+  async app({ text }) {
+    const step = current;
+    const frame = appFrame(STEPS[step].scene.app);
+    const doc = await loaded.get(frame);
+    if (step !== current) return;
+    const el = buttonByText(doc, text);
+    if (el) cleanup = spotOn(frame, el, () => go(step + 1));
+  },
+  async sophie({ label }) {
+    const step = current;
+    const doc = await loaded.get(sophieFrame);
+    if (step !== current) return;
+    const el = doc.querySelector(`[aria-label="${label}"]`);
+    if (el) cleanup = spotOn(sophieFrame, el, () => go(step + 1));
+  },
+  async ask() {
+    const step = current;
+    const doc = await loaded.get(sophieFrame);
+    if (step !== current) return;
+    const ta = doc.querySelector("textarea");
+    const send = doc.querySelector("button[type=submit]");
+    ta.focus();
+    const fire = () => {
+      const q = ta.value.trim();
+      if (!q) { ta.focus(); return; }
+      answer(q, false);
+      setTimeout(() => step === current && go(step + 1), 900);
+    };
+    const onKey = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); fire(); } };
+    const onInput = () => { send.disabled = !ta.value.trim(); };
+    const examples = [...doc.querySelectorAll(".sophie-examples button")];
+    const pick = (e) => { ta.value = e.currentTarget.textContent.trim(); onInput(); ta.focus(); };
+    ta.addEventListener("keydown", onKey);
+    ta.addEventListener("input", onInput);
+    examples.forEach((b) => b.addEventListener("click", pick));
+    const off = spotOn(sophieFrame, send, fire);
+    cleanup = () => { off(); ta.removeEventListener("keydown", onKey); ta.removeEventListener("input", onInput); examples.forEach((b) => b.removeEventListener("click", pick)); };
+  },
+  async capture({ doc, from, to }) {
+    const step = current;
+    const box = await boxIn(doc, from, to);
+    if (step === current) cleanup = startCapture(box);
+  },
+};
+
+async function resetSophie() {
+  watchLoad(sophieFrame);
+  sophieFrame.contentWindow.location.reload();
+  const doc = await loaded.get(sophieFrame);
+  const ta = doc.querySelector("textarea");
+  ta.value = "";
+  ta.textContent = "";
+  doc.querySelector("button[type=submit]").disabled = true;
+}
+
+function answer(question, instant) {
+  const doc = sophieFrame.contentDocument;
+  doc.querySelector(".sophie-welcome")?.remove();
+  const ta = doc.querySelector("textarea");
+  ta.value = "";
+  doc.querySelector("button[type=submit]").disabled = true;
+  const turn = doc.createElement("article");
+  turn.className = "sophie-turn";
+  const user = doc.createElement("p");
+  user.className = "sophie-user-message";
+  user.textContent = question;
+  turn.append(user);
+  const reply = () => {
+    turn.querySelector(".sophie-thinking")?.remove();
+    const box = doc.createElement("div");
+    box.className = "sophie-answer";
+    box.innerHTML = `<div class="sophie-answer-label">쏘피</div><p class="sophie-reply"></p>`;
+    box.querySelector("p").textContent = SOPHIE_REPLY;
+    turn.append(box);
+  };
+  if (instant) reply();
+  else {
+    const thinking = doc.createElement("p");
+    thinking.className = "sophie-thinking";
+    thinking.textContent = "관련 업무를 살펴보고 있어요.";
+    turn.append(thinking);
+    setTimeout(reply, 700);
+  }
+  doc.querySelector(".sophie-log").append(turn);
+}
+
+function startCapture([x, y, w, h]) {
+  const cap = $(".capture");
+  cap.hidden = false;
+  cap.innerHTML = `
+    <div class="dim"></div>
+    <div class="guide"></div>
+    <div class="ghost" style="--w:${w}px;--h:${h}px"><div class="ghost-sel"></div><div class="ghost-cur">${CURSOR}<div class="tip">끌어서 박스 그리기</div></div></div>
+    <div class="sel" hidden></div>
+    <div class="size" hidden></div>
+    <div class="bar" hidden><button type="button" data-a="cancel">취소</button><button type="button" class="ok glow" data-a="ok">완료 (Enter)</button></div>
+    <div class="top">원하는 모니터에서 끌어서 영역 선택 → 완료<button type="button" data-a="esc">✕ 캡처 취소 (Esc)</button></div>`;
+  const q = (s) => cap.querySelector(s);
+  place(q(".guide"), [x - 2, y - 2, w + 4, h + 4]);
+  place(q(".ghost-sel"), [x, y, 0, 0]);
+  Object.assign(q(".ghost-cur").style, { left: `${x - 4}px`, top: `${y - 4}px` });
+  const step = current;
+  let start = null, box = null;
+
+  const reset = () => { q(".dim").hidden = false; q(".ghost").hidden = false; q(".sel").hidden = true; q(".size").hidden = true; q(".bar").hidden = true; box = null; };
+  const draw = ([a, b], [c, d]) => {
+    box = [Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)];
+    place(q(".sel"), box);
+    const size = q(".size");
+    size.textContent = `${Math.round(box[2])} × ${Math.round(box[3])}`;
+    Object.assign(size.style, { left: `${box[0]}px`, top: `${Math.max(0, box[1] - 26)}px` });
+  };
+  const down = (e) => {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    start = toStage(e.clientX, e.clientY);
+    q(".dim").hidden = true; q(".ghost").hidden = true; q(".bar").hidden = true;
+    q(".sel").hidden = false; q(".size").hidden = false;
+    draw(start, start);
+    cap.setPointerCapture(e.pointerId);
+  };
+  const move = (e) => { if (start) draw(start, toStage(e.clientX, e.clientY)); };
+  const up = () => {
+    if (!start) return;
+    start = null;
+    if (!box || box[2] < 24 || box[3] < 24) { reset(); return; }
+    const bar = q(".bar");
+    bar.hidden = false;
+    const below = box[1] + box[3] + 52 < H - 48;
+    Object.assign(bar.style, { left: `${Math.max(8, box[0] + box[2] - 176)}px`, top: `${below ? box[1] + box[3] + 8 : box[1] + box[3] - 48}px` });
+    bar.classList.remove("pop"); void bar.offsetWidth; bar.classList.add("pop");
+  };
+  const done = () => go(step + 1);
+  const cancel = () => go(step - 1);
+  const click = (e) => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "ok") done();
+    else if (a === "cancel") reset();
+    else if (a === "esc") cancel();
+  };
+  const key = (e) => {
+    if (e.key === "Enter" && !q(".bar").hidden) done();
+    if (e.key === "Escape") cancel();
+  };
+  cap.addEventListener("pointerdown", down);
+  cap.addEventListener("pointermove", move);
+  cap.addEventListener("pointerup", up);
+  cap.addEventListener("click", click);
+  addEventListener("keydown", key);
+  return () => {
+    cap.removeEventListener("pointerdown", down);
+    cap.removeEventListener("pointermove", move);
+    cap.removeEventListener("pointerup", up);
+    cap.removeEventListener("click", click);
+    removeEventListener("keydown", key);
+    cap.hidden = true;
+    cap.innerHTML = "";
+  };
+}
+
+stage.addEventListener("click", (e) => {
+  const to = e.target.closest("[data-go]")?.dataset.go;
+  if (to === "prev") go(current - 1);
+  if (to === "next") go(current + 1);
+  if (to === "first") go(0);
+});
+addEventListener("keydown", (e) => {
+  if (STEPS[current]?.target.kind === "capture" || e.target.closest?.("textarea")) return;
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+});
+
+go(0);

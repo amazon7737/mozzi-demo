@@ -1,0 +1,1 @@
+export const CURSOR = `<svg class="cursor-svg" viewBox="0 0 26 32" aria-hidden="true"><path d="M2 2 L2 26 L8 20 L12 30 L17 28 L13 18 L22 18 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
