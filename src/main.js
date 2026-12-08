@@ -3,7 +3,7 @@ import "./style.css";
 import pets from "./pets.json";
 import { CURSOR } from "./icons.js";
 import { SEARCH, CHEVRON, BATTERY, XMARK, ROTATE, HOUSE } from "./w11-svg.js";
-import { STEPS, SOPHIE_QUESTION, SOPHIE_REPLY } from "./steps.js";
+import { STEPS, SOPHIE_QUESTION } from "./steps.js";
 
 const W = 1920, H = 1080;
 const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL;
@@ -27,7 +27,6 @@ const DESKTOP = [
   ["store", "Store", "img/icon/store.png"],
   ["browser", "Browser", "img/icon/edge.png"],
   ["aphendo", "Aphendo", "aphendo.svg"],
-  ["folder", "Aphendo 설치", "img/icon/explorer.png"],
 ];
 const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "aphendo.svg"]];
 const img = (src, w) => `<img width="${w}" src="/${src}" alt="">`;
@@ -36,7 +35,7 @@ document.body.dataset.theme = "dark";
 const stage = document.getElementById("stage");
 stage.innerHTML = `
 <div class="background" style="background-image:url(/img/wallpaper/img0.jpg)"></div>
-<div class="desktop"><div class="desktopCont">${DESKTOP.map(([id, label, src]) => `<div class="dskApp" tabindex="0" data-icon="${id}"><div class="uicon dskIcon" data-pr="true">${img(src, 36)}${id === "folder" ? `<img class="badge" src="/aphendo.svg" alt="">` : ""}</div><div class="appName">${label}</div></div>`).join("")}</div></div>
+<div class="desktop"><div class="desktopCont">${DESKTOP.map(([id, label, src]) => `<div class="dskApp" tabindex="0" data-icon="${id}"><div class="uicon dskIcon" data-pr="true">${img(src, 36)}</div><div class="appName">${label}</div></div>`).join("")}</div></div>
 <section class="win browser edgeBrowser floatTab dpShad" data-size="full" data-win="browser">
   <div class="toolbar" data-float="true" data-noinvert="false">
     <div class="topInfo flex flex-grow items-center" data-float="true"><div class="uicon">${img("img/icon/edge.png", 14)}</div><div class="appFullName text-xss">Browser</div></div>
@@ -63,6 +62,7 @@ stage.innerHTML = `
 <section class="win sophie" data-win="sophie"><iframe src="/sophie.html" width="420" height="640" title="쏘피"></iframe></section>
 <div class="pets">${["eaty", "norty", "weaty", "sophie"].map((c) => `<div>${pets[c]}</div>`).join("")}</div>
 <div class="bubble"></div>
+<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub">다운로드 계속 플레이 하시려면 눌러주세요~<button type="button" class="work glow">지금 일하기</button></div></div>
 <div class="marks"></div>
 <div class="spot"></div>
 <div class="hint">${CURSOR}<div class="tip">더블클릭</div></div>
@@ -128,6 +128,7 @@ const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: `${x}px`, to
 const buttonByText = (doc, text) => [...doc.querySelectorAll("button")].find((b) => b.textContent.trim() === text && b.getBoundingClientRect().width > 0);
 
 let current = -1;
+let sent = false;
 let cleanup = () => {};
 let shown = { browser: false, app: false, sophie: false };
 
@@ -149,7 +150,6 @@ async function go(i) {
   if (i < 0 || i >= STEPS.length) return;
   cleanup();
   cleanup = () => {};
-  const from = current;
   current = i;
   const { scene, target } = STEPS[i];
 
@@ -160,13 +160,16 @@ async function go(i) {
   $('[data-task="app"]').dataset.active = !!scene.app;
   $('[data-task="app"]').dataset.open = !!scene.app;
   $('[data-task="browser"]').dataset.open = !!scene.browser;
-  $('[data-icon="folder"]').hidden = !scene.folder;
   $(".pets").classList.add("show");
+  $(".pets").classList.toggle("grown", !!scene.freeze);
+  const freeze = $(".freeze");
+  freeze.hidden = !scene.freeze;
+  if (scene.freeze) { freeze.classList.remove("play"); void freeze.offsetWidth; freeze.classList.add("play"); }
   const bubble = $(".bubble");
   bubble.classList.remove("show");
   bubble.textContent = STEPS[i].guide;
   void bubble.offsetWidth;
-  bubble.classList.add("show");
+  bubble.classList.toggle("show", !!STEPS[i].guide);
   $(".marks").innerHTML = "";
   $(".spot").hidden = true;
   $(".hint").hidden = true;
@@ -175,7 +178,8 @@ async function go(i) {
   renderNav(i);
 
   if (scene.sophie === "ask") await resetSophie();
-  if (scene.sophie === "reply" && STEPS[from]?.scene.sophie !== "ask") { await resetSophie(); answer(SOPHIE_QUESTION, true); }
+  if (scene.sophie === "asked" && !sent) { await resetSophie(); answer(SOPHIE_QUESTION); }
+  sent = false;
   if (scene.marks) markTexts(scene.marks);
   bind[target.kind](target);
 }
@@ -216,7 +220,7 @@ const bind = {
     const [hx, hy] = toStage(r.left, r.top);
     hint.style.left = `${hx + 62}px`;
     hint.style.top = `${hy + 22}px`;
-    const open = async () => (id === "folder" ? (location.href = await installerUrl()) : go(current + 1));
+    const open = () => go(current + 1);
     const tap = (e) => { if (e.pointerType === "touch") open(); };
     btn.addEventListener("dblclick", open);
     btn.addEventListener("click", tap);
@@ -253,8 +257,9 @@ const bind = {
     const fire = () => {
       const q = ta.value.trim();
       if (!q) { ta.focus(); return; }
-      answer(q, false);
-      setTimeout(() => step === current && go(step + 1), 900);
+      answer(q);
+      sent = true;
+      setTimeout(() => step === current && go(step + 1), 800);
     };
     const onKey = (e) => { stopTyping(); if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); fire(); } };
     const onInput = () => { send.disabled = !ta.value.trim(); };
@@ -265,6 +270,12 @@ const bind = {
     examples.forEach((b) => b.addEventListener("click", pick));
     const off = spotOn(sophieFrame, send, fire);
     cleanup = () => { stopTyping(); off(); ta.removeEventListener("keydown", onKey); ta.removeEventListener("input", onInput); examples.forEach((b) => b.removeEventListener("click", pick)); };
+  },
+  work() {
+    const btn = $(".freeze .work");
+    const download = async () => { location.href = await installerUrl(); };
+    btn.addEventListener("click", download);
+    cleanup = () => btn.removeEventListener("click", download);
   },
   async capture({ doc, from, to }) {
     const step = current;
@@ -283,7 +294,7 @@ async function resetSophie() {
   doc.querySelector("button[type=submit]").disabled = true;
 }
 
-function answer(question, instant) {
+function answer(question) {
   const doc = sophieFrame.contentDocument;
   doc.querySelector(".sophie-welcome")?.remove();
   const ta = doc.querySelector("textarea");
@@ -294,23 +305,10 @@ function answer(question, instant) {
   const user = doc.createElement("p");
   user.className = "sophie-user-message";
   user.textContent = question;
-  turn.append(user);
-  const reply = () => {
-    turn.querySelector(".sophie-thinking")?.remove();
-    const box = doc.createElement("div");
-    box.className = "sophie-answer";
-    box.innerHTML = `<div class="sophie-answer-label">쏘피</div><p class="sophie-reply"></p>`;
-    box.querySelector("p").textContent = SOPHIE_REPLY;
-    turn.append(box);
-  };
-  if (instant) reply();
-  else {
-    const thinking = doc.createElement("p");
-    thinking.className = "sophie-thinking";
-    thinking.textContent = "관련 업무를 살펴보고 있어요.";
-    turn.append(thinking);
-    setTimeout(reply, 700);
-  }
+  const thinking = doc.createElement("p");
+  thinking.className = "sophie-thinking";
+  thinking.textContent = "관련 업무를 살펴보고 있어요.";
+  turn.append(user, thinking);
   doc.querySelector(".sophie-log").append(turn);
 }
 

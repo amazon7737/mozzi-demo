@@ -1,6 +1,6 @@
 # Aphendo 체험 데모
 
-Windows 바탕화면 안에서 Aphendo를 써 보는 12단계 클릭 데모예요. 단계마다 화면 아래 가운데 캐릭터들이 한 문장으로 안내해요. AI나 외부 API는 부르지 않아요. 앱 화면은 미리 찍어 둔 HTML이고, 쏘피의 답은 정해진 문장이에요.
+Windows 바탕화면 안에서 Aphendo를 써 보는 11단계 클릭 데모예요. 단계마다 화면 아래 가운데 캐릭터들이 한 문장으로 안내해요. AI나 외부 API는 부르지 않아요. 앱 화면은 미리 찍어 둔 HTML이에요. 쏘피에게 질문하면 화면이 멈추고 쏘피가 크게 나타나 "지금 일하기" 버튼을 보여 줘요.
 
 ```sh
 npm install
@@ -10,7 +10,7 @@ npm run build    # dist/ 에 정적 파일
 
 Vercel에서는 Framework Preset을 Vite로 두면 별도 설정 없이 배포돼요.
 
-- 마지막 단계의 설치 폴더를 더블클릭하면 team-poem/aphendo 최신 릴리스의 `-setup.exe`를 바로 내려받아요. `VITE_DOWNLOAD_URL`을 주면 그 주소를 써요.
+- "지금 일하기" 버튼을 누르면 team-poem/aphendo 최신 릴리스의 `-setup.exe`를 바로 내려받아요. `VITE_DOWNLOAD_URL`을 주면 그 주소를 써요.
 - 단계 내용은 `src/steps.js` 한 곳에 있어요.
 - 앱 화면은 `public/app/`, 쏘피 창은 `public/sophie.html`, 메일과 공문은 `public/docs/`에 있어요. 메일과 공문은 가짜 문서예요.
 - 왼쪽 아래 작은 막대의 ◀ ▶ 처음부터 버튼이나 ← → 키로 단계를 넘길 수 있어요.

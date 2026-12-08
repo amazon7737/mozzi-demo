@@ -2,7 +2,6 @@ const MAIL_BOX = { doc: "mail", from: ".subj", to: ".due" };
 const NOTICE_BOX = { doc: "notice", from: ".row.subj", to: ".items > div:nth-child(3)" };
 
 export const SOPHIE_QUESTION = "이번 주에 해야 할 일 알려줘";
-export const SOPHIE_REPLY = "앱을 다운로드하여 기능을 누려보세요~";
 
 export const STEPS = [
   {
@@ -56,13 +55,8 @@ export const STEPS = [
     target: { kind: "ask" },
   },
   {
-    guide: "쏘피가 답했어요, 닫기를 눌러 주세요!",
-    scene: { app: "d2", browser: true, sophie: "reply" },
-    target: { kind: "sophie", label: "쏘피 닫기" },
-  },
-  {
-    guide: "더 많은 기능을 보고 싶으시면 다운로드 후에 직접 사용해보세요!",
-    scene: { folder: true },
-    target: { kind: "icon", id: "folder" },
+    guide: "",
+    scene: { app: "d2", browser: true, sophie: "asked", freeze: true },
+    target: { kind: "work" },
   },
 ];
