@@ -20,7 +20,7 @@ async function installerUrl() {
     return FALLBACK_EXE;
   }
 }
-const APP_SCREENS = ["e0", "e1-detail", "e1", "e2-detail", "e2-list", "e2-day", "e2-week"];
+const APP_SCREENS = ["d0", "d1-detail", "d1", "d2-detail", "d2-list", "d2"];
 const DESKTOP = [
   ["bin", "Recycle Bin", "img/icon/bin0.png"],
   ["explorer", "File Explorer", "img/icon/explorer.png"],
@@ -81,7 +81,7 @@ stage.innerHTML = `
   </div>
 </div></div>
 <div class="capture"></div>
-<aside class="note"></aside>`;
+<nav class="nav"><span class="count"></span><button type="button" data-go="prev" aria-label="이전 단계">◀</button><button type="button" data-go="next" aria-label="다음 단계">▶</button><button type="button" data-go="first">처음부터</button></nav>`;
 
 const $ = (s) => stage.querySelector(s);
 const wins = { browser: $('[data-win="browser"]'), app: $('[data-win="app"]'), sophie: $('[data-win="sophie"]') };
@@ -139,22 +139,10 @@ function setWindow(name, on) {
   shown[name] = on;
 }
 
-function renderNote(i) {
-  const s = STEPS[i];
-  $(".note").innerHTML = `
-    <span class="step">시연 ${i + 1} / ${STEPS.length}</span>
-    <h2>${s.title}</h2>
-    ${s.items.length ? `<ul>${s.items.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
-    ${s.say ? `<div class="say">🗣 ${s.say}</div>` : ""}
-    <div class="ctl">
-      <button type="button" data-go="prev" ${i === 0 ? "disabled" : ""}>◀ 이전</button>
-      <button type="button" data-go="first">처음부터</button>
-      <button type="button" data-go="next" ${i === STEPS.length - 1 ? "disabled" : ""}>다음 ▶</button>
-    </div>`;
-  $(".note").classList.toggle("bottom", s.noteAt === "bottom");
-  $(".note").classList.remove("enter");
-  void $(".note").offsetWidth;
-  $(".note").classList.add("enter");
+function renderNav(i) {
+  $(".nav .count").textContent = `${i + 1} / ${STEPS.length}`;
+  $('[data-go="prev"]').disabled = i === 0;
+  $('[data-go="next"]').disabled = i === STEPS.length - 1;
 }
 
 async function go(i) {
@@ -173,19 +161,21 @@ async function go(i) {
   $('[data-task="app"]').dataset.open = !!scene.app;
   $('[data-task="browser"]').dataset.open = !!scene.browser;
   $('[data-icon="folder"]').hidden = !scene.folder;
-  $(".pets").classList.toggle("show", !!scene.pets);
+  $(".pets").classList.add("show");
   const bubble = $(".bubble");
-  bubble.textContent = scene.bubble || "";
-  bubble.classList.toggle("show", !!scene.bubble);
+  bubble.classList.remove("show");
+  bubble.textContent = STEPS[i].guide;
+  void bubble.offsetWidth;
+  bubble.classList.add("show");
   $(".marks").innerHTML = "";
   $(".spot").hidden = true;
   $(".hint").hidden = true;
   $(".capture").hidden = true;
   stage.querySelectorAll(".dskIcon").forEach((s) => s.classList.remove("glow"));
-  renderNote(i);
+  renderNav(i);
 
   if (scene.sophie === "ask") await resetSophie();
-  if (scene.sophie === "reply" && from !== 11) { await resetSophie(); answer(SOPHIE_QUESTION, true); }
+  if (scene.sophie === "reply" && STEPS[from]?.scene.sophie !== "ask") { await resetSophie(); answer(SOPHIE_QUESTION, true); }
   if (scene.marks) markTexts(scene.marks);
   bind[target.kind](target);
 }
@@ -253,22 +243,28 @@ const bind = {
     if (step !== current) return;
     const ta = doc.querySelector("textarea");
     const send = doc.querySelector("button[type=submit]");
-    ta.focus();
+    let typed = 0;
+    const typer = setInterval(() => {
+      ta.value = SOPHIE_QUESTION.slice(0, ++typed);
+      onInput();
+      if (typed >= SOPHIE_QUESTION.length) { clearInterval(typer); ta.focus(); }
+    }, 110);
+    const stopTyping = () => clearInterval(typer);
     const fire = () => {
       const q = ta.value.trim();
       if (!q) { ta.focus(); return; }
       answer(q, false);
       setTimeout(() => step === current && go(step + 1), 900);
     };
-    const onKey = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); fire(); } };
+    const onKey = (e) => { stopTyping(); if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); fire(); } };
     const onInput = () => { send.disabled = !ta.value.trim(); };
     const examples = [...doc.querySelectorAll(".sophie-examples button")];
-    const pick = (e) => { ta.value = e.currentTarget.textContent.trim(); onInput(); ta.focus(); };
+    const pick = (e) => { stopTyping(); ta.value = e.currentTarget.textContent.trim(); onInput(); ta.focus(); };
     ta.addEventListener("keydown", onKey);
     ta.addEventListener("input", onInput);
     examples.forEach((b) => b.addEventListener("click", pick));
     const off = spotOn(sophieFrame, send, fire);
-    cleanup = () => { off(); ta.removeEventListener("keydown", onKey); ta.removeEventListener("input", onInput); examples.forEach((b) => b.removeEventListener("click", pick)); };
+    cleanup = () => { stopTyping(); off(); ta.removeEventListener("keydown", onKey); ta.removeEventListener("input", onInput); examples.forEach((b) => b.removeEventListener("click", pick)); };
   },
   async capture({ doc, from, to }) {
     const step = current;
