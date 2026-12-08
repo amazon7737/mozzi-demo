@@ -26,7 +26,7 @@ const DESKTOP = [
   ["explorer", "File Explorer", "img/icon/explorer.png"],
   ["store", "Store", "img/icon/store.png"],
   ["browser", "Browser", "img/icon/edge.png"],
-  ["aphendo", "Aphendo", "aphendo.svg"],
+  ["aphendo", "Mozzi", "aphendo.svg"],
 ];
 const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "aphendo.svg"]];
 const img = (src, w) => `<img width="${w}" src="/${src}" alt="">`;
@@ -58,11 +58,11 @@ stage.innerHTML = `
     </div>
   </div>
 </section>
-<section class="win app" data-win="app">${APP_SCREENS.map((n) => `<iframe data-screen="${n}" src="/app/${n}.html" width="616" height="1032" title="Aphendo"></iframe>`).join("")}</section>
+<section class="win app" data-win="app">${APP_SCREENS.map((n) => `<iframe data-screen="${n}" src="/app/${n}.html" width="616" height="1032" title="Mozzi"></iframe>`).join("")}</section>
 <section class="win sophie" data-win="sophie"><iframe src="/sophie.html" width="420" height="640" title="쏘피"></iframe></section>
 <div class="pets">${["eaty", "norty", "weaty", "sophie"].map((c) => `<div>${pets[c]}</div>`).join("")}</div>
 <div class="bubble"></div>
-<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub">다운로드 계속 플레이 하시려면 눌러주세요~<button type="button" class="work">지금 일하기</button></div></div>
+<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub"><span>지금 <span class="swap"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span> 하시려면 눌러주세요~</span><button type="button" class="work">지금 <span class="swap late"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span></button></div></div>
 <div class="marks"></div>
 <div class="spot"></div>
 <div class="hint">${CURSOR}<div class="tip">더블클릭</div></div>

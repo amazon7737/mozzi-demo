@@ -5,7 +5,7 @@ export const SOPHIE_QUESTION = "이번 주에 해야 할 일 알려줘";
 
 export const STEPS = [
   {
-    guide: "바탕화면의 Aphendo를 더블클릭해 주세요!",
+    guide: "바탕화면의 Mozzi를 더블클릭해 주세요!",
     scene: {},
     target: { kind: "icon", id: "aphendo" },
   },
