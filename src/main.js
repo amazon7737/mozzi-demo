@@ -62,7 +62,7 @@ stage.innerHTML = `
 <section class="win sophie" data-win="sophie"><iframe src="/sophie.html" width="420" height="640" title="쏘피"></iframe></section>
 <div class="pets">${["eaty", "norty", "weaty", "sophie"].map((c) => `<div>${pets[c]}</div>`).join("")}</div>
 <div class="bubble"></div>
-<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub">다운로드 계속 플레이 하시려면 눌러주세요~<button type="button" class="work glow">지금 일하기</button></div></div>
+<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub">다운로드 계속 플레이 하시려면 눌러주세요~<button type="button" class="work">지금 일하기</button></div></div>
 <div class="marks"></div>
 <div class="spot"></div>
 <div class="hint">${CURSOR}<div class="tip">더블클릭</div></div>
