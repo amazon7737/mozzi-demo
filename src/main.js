@@ -7,14 +7,14 @@ import { STEPS, SOPHIE_QUESTION } from "./steps.js";
 
 const W = 1920, H = 1080;
 const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL;
-const RELEASE_API = "https://api.github.com/repos/team-poem/aphendo/releases/latest";
-const FALLBACK_EXE = "https://github.com/team-poem/aphendo/releases/download/v0.2.33/Aphendo_0.2.33_x64-setup.exe";
+const RELEASE_API = "https://api.github.com/repos/team-poem/mozzi/releases/latest";
+const FALLBACK_EXE = "https://github.com/team-poem/mozzi/releases/download/v0.2.37/Mozzi_0.2.37_x64-portable.exe";
 
 async function installerUrl() {
   if (DOWNLOAD_URL) return DOWNLOAD_URL;
   try {
     const res = await fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" } });
-    const exe = res.ok && (await res.json()).assets.find((a) => a.name.endsWith("-setup.exe"));
+    const exe = res.ok && (await res.json()).assets.find((a) => a.name.endsWith("-portable.exe"));
     return exe ? exe.browser_download_url : FALLBACK_EXE;
   } catch {
     return FALLBACK_EXE;
