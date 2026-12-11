@@ -65,6 +65,7 @@ stage.innerHTML = `
 <div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub"><span>지금 <span class="swap"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span> 하시려면 눌러주세요~</span><button type="button" class="work">지금 <span class="swap late"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span></button></div></div>
 <div class="marks"></div>
 <div class="spot"></div>
+<div class="arrow" hidden><div><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13 3h14v22h10L20 45 3 25h10z" fill="#ffd23f" stroke="#1d1530" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
 <div class="hint">${CURSOR}<div class="tip">더블클릭</div></div>
 <div class="taskbar"><div class="taskcont">
   <div class="tasksCont" data-side="center"><div class="tsbar">
@@ -124,6 +125,12 @@ async function boxIn(doc, from, to) {
   const left = Math.max(Math.min(ax, bx), (pane.left - s.left) / scale + 8), right = Math.min(Math.max(ax + aw, bx + bw), (pane.right - s.left) / scale - 8);
   return [Math.round(left), Math.round(ay - 6), Math.round(right - left), Math.round(by + bh - ay + 12)];
 }
+const pointAt = ([x, y, w, h], below = y < 90) => {
+  const a = $(".arrow");
+  a.hidden = false;
+  a.classList.toggle("up", below);
+  Object.assign(a.style, { left: `${x + w / 2}px`, top: `${below ? y + h + 14 : y - 14}px` });
+};
 const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
 const buttonByText = (doc, text) => [...doc.querySelectorAll("button")].find((b) => b.textContent.trim() === text && b.getBoundingClientRect().width > 0);
 
@@ -172,6 +179,7 @@ async function go(i) {
   bubble.classList.toggle("show", !!STEPS[i].guide);
   $(".marks").innerHTML = "";
   $(".spot").hidden = true;
+  $(".arrow").hidden = true;
   $(".hint").hidden = true;
   $(".capture").hidden = true;
   stage.querySelectorAll(".dskIcon").forEach((s) => s.classList.remove("glow"));
@@ -200,7 +208,7 @@ async function markTexts(texts) {
 
 function spotOn(frame, el, onHit) {
   const spot = $(".spot");
-  const follow = () => place(spot, rectIn(frame, el));
+  const follow = () => { const r = rectIn(frame, el); place(spot, r); pointAt(r); };
   follow();
   spot.hidden = false;
   const hit = (e) => { e.preventDefault(); e.stopPropagation(); onHit(); };
@@ -214,6 +222,9 @@ const bind = {
     const btn = $(`[data-icon="${id}"]`);
     const span = btn.querySelector(".dskIcon");
     span.classList.add("glow");
+    const ir = span.getBoundingClientRect();
+    const [ix, iy] = toStage(ir.left, ir.top);
+    pointAt([ix, iy, ir.width / scale, ir.height / scale], true);
     const hint = $(".hint");
     hint.hidden = false;
     const r = btn.getBoundingClientRect();
