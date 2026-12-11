@@ -50,11 +50,11 @@ const browserChrome = (tabs, url) => `
       </div>
       <div class="w-full bookbar py-2"><div class="flex"><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/mail.png", 16)}</div><div class="text-xs">믹스커피 메일</div></div><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/link.png", 16)}</div><div class="text-xs">믹스커피 그룹웨어</div></div></div></div>`;
 const TEST_DOCS = [
-  { src: "doc1.png", tab: "2026 동계 직원 연수 운영 계획(안)", url: "https://gw.mixcoffee.ac.kr/board/plan/2026-winter" },
-  { src: "doc2.png", tab: "메일 · 4분기 사업 실적 자료 제출 요청", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261214-1005" },
-  { src: "doc3.png", tab: "기획팀 단체방", url: "https://talk.mixcoffee.ac.kr/room/planning" },
-  { src: "doc4.png", tab: "2027학년도 1학기 융합교과목 개설 신청 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/01234" },
-  { src: "doc5.png", tab: "주간 업무 회의록", url: "https://gw.mixcoffee.ac.kr/board/minutes/20261214" },
+  { src: "doc1.png", tab: "2026 동계 블렌더 연수 운영 계획(안)", url: "https://gw.mixcoffee.ac.kr/board/plan/2026-winter" },
+  { src: "doc2.png", tab: "메일 · 4분기 원두 블렌딩 실적 자료 제출 요청", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261214-1005" },
+  { src: "doc3.png", tab: "블렌딩팀 단체방", url: "https://talk.mixcoffee.ac.kr/room/blending" },
+  { src: "doc4.png", tab: "2027학년도 1학기 시그니처 블렌드 개설 신청 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/01234" },
+  { src: "doc5.png", tab: "주간 블렌딩 회의록", url: "https://gw.mixcoffee.ac.kr/board/minutes/20261214" },
 ];
 
 document.body.dataset.theme = "dark";
