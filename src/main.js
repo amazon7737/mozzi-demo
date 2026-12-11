@@ -26,9 +26,9 @@ const DESKTOP = [
   ["explorer", "File Explorer", "img/icon/explorer.png"],
   ["store", "Store", "img/icon/store.png"],
   ["browser", "Browser", "img/icon/edge.png"],
-  ["aphendo", "Mozzi", "aphendo.svg"],
+  ["aphendo", "Mozzi", "mozzi.png"],
 ];
-const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "aphendo.svg"]];
+const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "mozzi.png"]];
 const img = (src, w) => `<img width="${w}" src="/${src}" alt="">`;
 
 document.body.dataset.theme = "dark";
