@@ -81,7 +81,7 @@ ${browserChrome(["메일 · 커피혁신지원사업 회의자료", "블렌딩�
       <div class="tv-page">${TEST_DOCS.map((d) => `<img src="/img/test/${d.src}" alt="${d.tab}" hidden>`).join("")}</div>
     </div>
   </div>
-  <div class="tv-nav"><span class="tv-count"></span><button type="button" class="tv-next" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
+  <div class="tv-nav"><button type="button" class="tv-btn tv-prev" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button><span class="tv-count"></span><button type="button" class="tv-btn tv-next" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
 </section>
 <div class="marks"></div>
 <div class="spot"></div>
@@ -344,6 +344,7 @@ const bind = {
     const closeTv = () => { tv.hidden = true; testBtn.focus(); };
     const tvClick = (e) => {
       if (e.target.closest(".tv-next")) show(doc + 1);
+      else if (e.target.closest(".tv-prev")) show(doc - 1);
       else if (e.target.closest(".closeBtn")) closeTv();
     };
     const onKey = (e) => {

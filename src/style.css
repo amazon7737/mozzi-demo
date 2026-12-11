@@ -173,10 +173,11 @@ iframe { border: 0; display: block; }
 .tv-page img.enter { animation: page-in 260ms var(--ease-out) both; }
 .tv-nav { position: absolute; right: 36px; bottom: 36px; display: flex; align-items: center; gap: 14px; }
 .tv-count { padding: 6px 12px; border-radius: 999px; background: rgba(32,32,32,.72); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
-.tv-next { display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 999px; background: var(--glow); color: #1d1530; box-shadow: 0 10px 24px rgba(0,0,0,.4); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.tv-next svg { width: 34px; height: 34px; }
-.tv-next:hover, .tv-next:focus-visible { outline: none; transform: translateX(3px); box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 0 6px rgba(255,210,63,.4); }
-.tv-next:active { transform: scale(.92); transition-duration: 80ms; }
+.tv-btn { display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 999px; background: var(--glow); color: #1d1530; box-shadow: 0 10px 24px rgba(0,0,0,.4); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.tv-btn svg { width: 34px; height: 34px; }
+.tv-btn:hover, .tv-btn:focus-visible { outline: none; transform: translateX(3px); box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 0 6px rgba(255,210,63,.4); }
+.tv-prev:hover, .tv-prev:focus-visible { transform: translateX(-3px); }
+.tv-btn:active { transform: scale(.92); transition-duration: 80ms; }
 @keyframes tv-in { from { opacity: 0; transform: scale(.97); } }
 @keyframes page-in { from { opacity: 0; transform: translateX(40px); } }
 
