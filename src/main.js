@@ -50,11 +50,11 @@ const browserChrome = (tabs, url) => `
       </div>
       <div class="w-full bookbar py-2"><div class="flex"><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/mail.png", 16)}</div><div class="text-xs">믹스커피 메일</div></div><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/link.png", 16)}</div><div class="text-xs">믹스커피 그룹웨어</div></div></div></div>`;
 const TEST_DOCS = [
-  { src: "mail.html", tab: "메일 · 커피혁신지원사업 회의자료", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261203-0412", w: 1458, h: 904 },
-  { src: "notice.html", tab: "블렌딩교과목 개설 신청 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/00248", w: 672, h: 912 },
-  { src: "mail2.html", tab: "메일 · 강의계획서 입력 요청", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261208-0917", w: 1458, h: 904 },
-  { src: "notice2.html", tab: "동계 바리스타 현장실습 운영계획서 제출 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/00317", w: 672, h: 912 },
-  { src: "approval.html", tab: "전자결재 · 연구실 안전점검 결과보고서 제출", url: "https://gw.mixcoffee.ac.kr/approval/recv/01126", w: 1458, h: 904 },
+  { src: "doc1.png", tab: "2026 동계 직원 연수 운영 계획(안)", url: "https://gw.mixcoffee.ac.kr/board/plan/2026-winter" },
+  { src: "doc2.png", tab: "메일 · 4분기 사업 실적 자료 제출 요청", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261214-1005" },
+  { src: "doc3.png", tab: "기획팀 단체방", url: "https://talk.mixcoffee.ac.kr/room/planning" },
+  { src: "doc4.png", tab: "2027학년도 1학기 융합교과목 개설 신청 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/01234" },
+  { src: "doc5.png", tab: "주간 업무 회의록", url: "https://gw.mixcoffee.ac.kr/board/minutes/20261214" },
 ];
 
 document.body.dataset.theme = "dark";
@@ -78,7 +78,7 @@ ${browserChrome(["메일 · 커피혁신지원사업 회의자료", "블렌딩�
 <div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub"><span>지금 <span class="swap"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span> 하시려면 눌러주세요~</span><button type="button" class="work">${DOWNLOAD_ICON}<span>지금 <span class="swap late"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span></span></button></div><button type="button" class="testdata">테스트 데이터 보기</button></div>
 <div class="os" hidden><div class="os-card" role="dialog" aria-modal="true" aria-labelledby="os-title"><button type="button" class="os-close" aria-label="닫기">${XMARK}</button><h2 id="os-title">어떤 컴퓨터에서 쓰시나요?</h2><div class="os-pick"><button type="button" data-os="win">${DOWNLOAD_ICON}Windows</button><button type="button" data-os="mac">${DOWNLOAD_ICON}Mac</button></div></div></div>
 <section class="testview edgeBrowser floatTab" data-size="full" hidden>${browserChrome([""], "")}
-      <div class="tv-page">${TEST_DOCS.map((d) => `<iframe src="/docs/${d.src}" width="${d.w}" height="${d.h}" title="${d.tab}" tabindex="-1" hidden></iframe>`).join("")}</div>
+      <div class="tv-page">${TEST_DOCS.map((d) => `<img src="/img/test/${d.src}" alt="${d.tab}" hidden>`).join("")}</div>
     </div>
   </div>
   <div class="tv-nav"><span class="tv-count"></span><button type="button" class="tv-next" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
@@ -308,7 +308,7 @@ const bind = {
     const os = $(".os");
     const mac = $('[data-os="mac"]');
     const tv = $(".testview");
-    const frames = [...tv.querySelectorAll(".tv-page iframe")];
+    const frames = [...tv.querySelectorAll(".tv-page img")];
     const closeBox = tv.querySelector(".closeBtn");
     const links = downloads();
     mac.disabled = true;

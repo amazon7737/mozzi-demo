@@ -168,8 +168,9 @@ iframe { border: 0; display: block; }
 .testview .closeBtn { cursor: pointer; }
 .testview .closeBtn:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
 .tv-page { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; padding: 14px; overflow: hidden; background: var(--bg0); }
-.tv-page iframe { flex: none; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-.tv-page iframe.enter { animation: page-in 260ms var(--ease-out) both; }
+.tv-page { position: relative; }
+.tv-page img { position: absolute; inset: 14px; margin: auto; max-width: calc(100% - 28px); max-height: calc(100% - 28px); border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.tv-page img.enter { animation: page-in 260ms var(--ease-out) both; }
 .tv-nav { position: absolute; right: 36px; bottom: 36px; display: flex; align-items: center; gap: 14px; }
 .tv-count { padding: 6px 12px; border-radius: 999px; background: rgba(32,32,32,.72); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
 .tv-next { display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 999px; background: var(--glow); color: #1d1530; box-shadow: 0 10px 24px rgba(0,0,0,.4); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
