@@ -7,17 +7,20 @@ import { STEPS, SOPHIE_QUESTION } from "./steps.js";
 
 const W = 1920, H = 1080;
 const DOWNLOAD_URL = import.meta.env.VITE_DOWNLOAD_URL;
-const RELEASE_API = "https://api.github.com/repos/team-poem/mozzi/releases/latest";
+const DOWNLOAD_ICON = `<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="dl-arrow"><path d="M12 3.5v11"/><path d="m7 10 5 5 5-5"/></g><path d="M4.5 20h15"/></svg>`;
+const RELEASES_API = "https://api.github.com/repos/team-poem/mozzi/releases?per_page=30";
 const FALLBACK_EXE = "https://github.com/team-poem/mozzi/releases/download/v0.2.37/Mozzi_0.2.37_x64-portable.exe";
 
-async function installerUrl() {
-  if (DOWNLOAD_URL) return DOWNLOAD_URL;
+async function downloads() {
   try {
-    const res = await fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" } });
-    const exe = res.ok && (await res.json()).assets.find((a) => a.name.endsWith("-portable.exe"));
-    return exe ? exe.browser_download_url : FALLBACK_EXE;
+    const res = await fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+    const releases = res.ok ? (await res.json()).filter((r) => !r.draft && !r.prerelease) : [];
+    const asset = (r, suffix) => r.assets.find((a) => a.name.endsWith(suffix))?.browser_download_url;
+    const win = releases.length ? asset(releases[0], "-portable.exe") : undefined;
+    const mac = releases.map((r) => asset(r, ".dmg")).find(Boolean);
+    return { win: DOWNLOAD_URL || win || FALLBACK_EXE, mac: mac ?? null };
   } catch {
-    return FALLBACK_EXE;
+    return { win: DOWNLOAD_URL || FALLBACK_EXE, mac: null };
   }
 }
 const APP_SCREENS = ["d0", "d1-detail", "d1", "d2-detail", "d2-list", "d2"];
@@ -31,26 +34,36 @@ const DESKTOP = [
 const TASKBAR = [["settings", "img/icon/settings.png"], ["explorer", "img/icon/explorer.png"], ["browser", "img/icon/edge.png"], ["store", "img/icon/store.png"], ["app", "mozzi.png"]];
 const img = (src, w) => `<img width="${w}" src="/${src}" alt="">`;
 
+const browserChrome = (tabs, url) => `
+  <div class="toolbar" data-float="true" data-noinvert="false">
+    <div class="topInfo flex flex-grow items-center" data-float="true"><div class="uicon">${img("img/icon/edge.png", 14)}</div><div class="appFullName text-xss">Browser</div></div>
+    <div class="actbtns flex items-center"><div class="uicon">${img("img/icon/ui/minimize.png", 12)}</div><div class="snapbox h-full"><div class="uicon">${img("img/icon/ui/maximize.png", 12)}</div></div><div class="uicon closeBtn">${img("img/icon/ui/close.png", 14)}</div></div>
+  </div>
+  <div class="windowScreen flex flex-col">
+    <div class="overTool flex"><div class="uicon"><img width="14" src="/img/icon/edge.png" alt="" style="margin:0 6px"></div>${tabs.map((t) => `<div class="btab"><div>${t}</div><div class="uicon">${XMARK}</div></div>`).join("")}</div>
+    <div class="restWindow flex-grow flex flex-col">
+      <div class="addressBar w-full h-10 flex items-center">
+        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/left.png" alt="" style="margin:0 8px"></div>
+        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/right.png" alt="" style="margin:0 8px"></div>
+        <div class="uicon fa14">${ROTATE}</div><div class="uicon fa18">${HOUSE}</div>
+        <div class="addCont relative flex items-center"><input class="w-full h-6 px-4" type="text" readonly value="${url}"><div class="uicon z-1"><img width="14" src="/img/icon/ui/google.png" alt="" style="margin:0 10px"></div></div>
+      </div>
+      <div class="w-full bookbar py-2"><div class="flex"><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/mail.png", 16)}</div><div class="text-xs">믹스커피 메일</div></div><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/link.png", 16)}</div><div class="text-xs">믹스커피 그룹웨어</div></div></div></div>`;
+const TEST_DOCS = [
+  { src: "mail.html", tab: "메일 · 커피혁신지원사업 회의자료", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261203-0412", w: 1458, h: 904 },
+  { src: "notice.html", tab: "블렌딩교과목 개설 신청 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/00248", w: 672, h: 912 },
+  { src: "mail2.html", tab: "메일 · 강의계획서 입력 요청", url: "https://mail.mixcoffee.ac.kr/mail/view?id=20261208-0917", w: 1458, h: 904 },
+  { src: "notice2.html", tab: "동계 바리스타 현장실습 운영계획서 제출 안내", url: "https://gw.mixcoffee.ac.kr/approval/doc/00317", w: 672, h: 912 },
+  { src: "approval.html", tab: "전자결재 · 연구실 안전점검 결과보고서 제출", url: "https://gw.mixcoffee.ac.kr/approval/recv/01126", w: 1458, h: 904 },
+];
+
 document.body.dataset.theme = "dark";
 const stage = document.getElementById("stage");
 stage.innerHTML = `
 <div class="background" style="background-image:url(/img/wallpaper/img0.jpg)"></div>
 <div class="desktop"><div class="desktopCont">${DESKTOP.map(([id, label, src]) => `<div class="dskApp" tabindex="0" data-icon="${id}"><div class="uicon dskIcon" data-pr="true">${img(src, 36)}</div><div class="appName">${label}</div></div>`).join("")}</div></div>
 <section class="win browser edgeBrowser floatTab dpShad" data-size="full" data-win="browser">
-  <div class="toolbar" data-float="true" data-noinvert="false">
-    <div class="topInfo flex flex-grow items-center" data-float="true"><div class="uicon">${img("img/icon/edge.png", 14)}</div><div class="appFullName text-xss">Browser</div></div>
-    <div class="actbtns flex items-center"><div class="uicon">${img("img/icon/ui/minimize.png", 12)}</div><div class="snapbox h-full"><div class="uicon">${img("img/icon/ui/maximize.png", 12)}</div></div><div class="uicon closeBtn">${img("img/icon/ui/close.png", 14)}</div></div>
-  </div>
-  <div class="windowScreen flex flex-col">
-    <div class="overTool flex"><div class="uicon"><img width="14" src="/img/icon/edge.png" alt="" style="margin:0 6px"></div><div class="btab"><div>메일 · 커피혁신지원사업 회의자료</div><div class="uicon">${XMARK}</div></div><div class="btab"><div>블렌딩교과목 개설 신청 안내</div><div class="uicon">${XMARK}</div></div></div>
-    <div class="restWindow flex-grow flex flex-col">
-      <div class="addressBar w-full h-10 flex items-center">
-        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/left.png" alt="" style="margin:0 8px"></div>
-        <div class="uicon edgenavicon"><img width="14" src="/img/icon/ui/right.png" alt="" style="margin:0 8px"></div>
-        <div class="uicon fa14">${ROTATE}</div><div class="uicon fa18">${HOUSE}</div>
-        <div class="addCont relative flex items-center"><input class="w-full h-6 px-4" type="text" readonly value="https://mail.mixcoffee.ac.kr/mail/view  |  https://gw.mixcoffee.ac.kr/approval/doc/00248"><div class="uicon z-1"><img width="14" src="/img/icon/ui/google.png" alt="" style="margin:0 10px"></div></div>
-      </div>
-      <div class="w-full bookbar py-2"><div class="flex"><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/mail.png", 16)}</div><div class="text-xs">믹스커피 메일</div></div><div class="flex items-center ml-2 mr-1"><div class="uicon mr-1">${img("img/icon/ui/link.png", 16)}</div><div class="text-xs">믹스커피 그룹웨어</div></div></div></div>
+${browserChrome(["메일 · 커피혁신지원사업 회의자료", "블렌딩교과목 개설 신청 안내"], "https://mail.mixcoffee.ac.kr/mail/view  |  https://gw.mixcoffee.ac.kr/approval/doc/00248")}
       <div class="panes">
         <div class="pane mail"><iframe data-doc="mail" src="/docs/mail.html" width="1458" height="904" tabindex="-1" title="메일"></iframe></div>
         <div class="pane notice"><iframe data-doc="notice" src="/docs/notice.html" width="672" height="912" tabindex="-1" title="공문"></iframe></div>
@@ -62,7 +75,14 @@ stage.innerHTML = `
 <section class="win sophie" data-win="sophie"><iframe src="/sophie.html" width="420" height="640" title="쏘피"></iframe></section>
 <div class="pets">${["eaty", "norty", "weaty", "sophie"].map((c) => `<div>${pets[c]}</div>`).join("")}</div>
 <div class="bubble"></div>
-<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub"><span>지금 <span class="swap"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span> 하시려면 눌러주세요~</span><button type="button" class="work">지금 <span class="swap late"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span></button></div></div>
+<div class="freeze" hidden><div class="bigso">${pets.sophie}</div><div class="sobub"><span>지금 <span class="swap"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span> 하시려면 눌러주세요~</span><button type="button" class="work">${DOWNLOAD_ICON}<span>지금 <span class="swap late"><span class="old">플레이<i></i><i></i></span><span class="new">일하기</span></span></span></button></div><button type="button" class="testdata">테스트 데이터 보기</button></div>
+<div class="os" hidden><div class="os-card" role="dialog" aria-modal="true" aria-labelledby="os-title"><button type="button" class="os-close" aria-label="닫기">${XMARK}</button><h2 id="os-title">어떤 컴퓨터에서 쓰시나요?</h2><div class="os-pick"><button type="button" data-os="win">${DOWNLOAD_ICON}Windows</button><button type="button" data-os="mac">${DOWNLOAD_ICON}Mac</button></div></div></div>
+<section class="testview edgeBrowser floatTab" data-size="full" hidden>${browserChrome([""], "")}
+      <div class="tv-page">${TEST_DOCS.map((d) => `<iframe src="/docs/${d.src}" width="${d.w}" height="${d.h}" title="${d.tab}" tabindex="-1" hidden></iframe>`).join("")}</div>
+    </div>
+  </div>
+  <div class="tv-nav"><span class="tv-count"></span><button type="button" class="tv-next" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
+</section>
 <div class="marks"></div>
 <div class="spot"></div>
 <div class="arrow" hidden><div><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13 3h14v22h10L20 45 3 25h10z" fill="#ffd23f" stroke="#1d1530" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
@@ -284,9 +304,74 @@ const bind = {
   },
   work() {
     const btn = $(".freeze .work");
-    const download = async () => { location.href = await installerUrl(); };
-    btn.addEventListener("click", download);
-    cleanup = () => btn.removeEventListener("click", download);
+    const testBtn = $(".freeze .testdata");
+    const os = $(".os");
+    const mac = $('[data-os="mac"]');
+    const tv = $(".testview");
+    const frames = [...tv.querySelectorAll(".tv-page iframe")];
+    const closeBox = tv.querySelector(".closeBtn");
+    const links = downloads();
+    mac.disabled = true;
+    links.then(({ mac: url }) => { mac.hidden = !url; mac.disabled = false; });
+    let closing;
+    let doc = 0;
+    const close = () => {
+      if (os.hidden || os.classList.contains("out")) return;
+      os.classList.add("out");
+      closing = setTimeout(() => { os.hidden = true; os.classList.remove("out"); btn.focus(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160);
+    };
+    const open = () => {
+      clearTimeout(closing);
+      os.classList.remove("out");
+      os.hidden = false;
+      $('[data-os="win"]').focus();
+    };
+    const pick = async (e) => {
+      const which = e.target.closest("[data-os]")?.dataset.os;
+      if (which) { const url = (await links)[which]; if (url) location.href = url; close(); }
+      else if (e.target === os || e.target.closest(".os-close")) close();
+    };
+    const show = (i) => {
+      doc = (i + TEST_DOCS.length) % TEST_DOCS.length;
+      frames.forEach((f, k) => { f.hidden = k !== doc; f.classList.remove("enter"); });
+      void frames[doc].offsetWidth;
+      frames[doc].classList.add("enter");
+      tv.querySelector(".btab > div").textContent = TEST_DOCS[doc].tab;
+      tv.querySelector(".addCont input").value = TEST_DOCS[doc].url;
+      tv.querySelector(".tv-count").textContent = `${doc + 1} / ${TEST_DOCS.length}`;
+    };
+    const openTv = () => { tv.hidden = false; show(doc); tv.querySelector(".tv-next").focus(); };
+    const closeTv = () => { tv.hidden = true; testBtn.focus(); };
+    const tvClick = (e) => {
+      if (e.target.closest(".tv-next")) show(doc + 1);
+      else if (e.target.closest(".closeBtn")) closeTv();
+    };
+    const onKey = (e) => {
+      if (!tv.hidden) {
+        if (e.key === "Escape") closeTv();
+        if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(doc + 1); }
+        if (e.key === "ArrowLeft") show(doc - 1);
+      } else if (e.key === "Escape") close();
+    };
+    closeBox.setAttribute("role", "button");
+    closeBox.setAttribute("aria-label", "닫기");
+    closeBox.tabIndex = 0;
+    btn.addEventListener("click", open);
+    testBtn.addEventListener("click", openTv);
+    os.addEventListener("click", pick);
+    tv.addEventListener("click", tvClick);
+    addEventListener("keydown", onKey);
+    cleanup = () => {
+      clearTimeout(closing);
+      os.hidden = true;
+      os.classList.remove("out");
+      tv.hidden = true;
+      btn.removeEventListener("click", open);
+      testBtn.removeEventListener("click", openTv);
+      os.removeEventListener("click", pick);
+      tv.removeEventListener("click", tvClick);
+      removeEventListener("keydown", onKey);
+    };
   },
   async capture({ doc, from, to }) {
     const step = current;
@@ -403,7 +488,7 @@ stage.addEventListener("click", (e) => {
   if (to === "first") go(0);
 });
 addEventListener("keydown", (e) => {
-  if (STEPS[current]?.target.kind === "capture" || e.target.closest?.("textarea")) return;
+  if (STEPS[current]?.target.kind === "capture" || e.target.closest?.("textarea") || !$(".os").hidden || !$(".testview").hidden) return;
   if (e.key === "ArrowRight") go(current + 1);
   if (e.key === "ArrowLeft") go(current - 1);
 });
